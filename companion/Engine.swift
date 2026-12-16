@@ -22,6 +22,23 @@ func emit(_ object: [String: Any]) {
        let line = String(data: data, encoding: .utf8) { print(line) }
 }
 
+func lyricPacketPlan(_ input: String, limit: Int, packetSize: Int) throws -> (String, [[UInt8]]) {
+    guard packetSize >= 4, packetSize <= 55, limit >= 0, limit <= 255 else { throw fail("invalid_capacity", "歌词容量无效。") }
+    var text = ""
+    for character in input {
+        if (text + String(character)).utf8.count > limit { break }
+        text.append(character)
+    }
+    var packets: [[UInt8]] = [], current: [UInt8] = []
+    for scalar in text.unicodeScalars {
+        let encoded = Array(String(scalar).utf8)
+        if current.count + encoded.count > packetSize { packets.append(current); current = [] }
+        current += encoded
+    }
+    if !current.isEmpty { packets.append(current) }
+    return (text, packets)
+}
+
 final class RPC {
     let process = Process()
     let input = Pipe(), output = Pipe()
@@ -206,10 +223,10 @@ final class HID {
             CFRunLoopRunInMode(CFRunLoopMode.defaultMode, min(0.005, max(0.001, end.timeIntervalSinceNow)), true)
         }
     }
-    func readScreen(timeout: TimeInterval = 2) throws -> [UInt8] {
+    func readScreen(timeout: TimeInterval = 2, typeOverride: UInt8? = nil) throws -> [UInt8] {
         progress(min(0.005, timeout / 4))
         responses.removeAll(where: { $0.0 == 0xEE })
-        try send(0xEE, [])
+        try send(0xEE, [], typeOverride: typeOverride)
         let values = try wait(0xEE, timeout: timeout)
         guard values.count >= 9, values.count <= 57 else {
             throw fail("screen_invalid", "PixelBar returned an unsupported screen settings payload.")
@@ -327,6 +344,70 @@ final class HID {
             } catch let error as EngineError where error.code == "device_timeout" { }
         }
         throw fail("screen_verify_failed", "PixelBar did not confirm the requested screen RGB within one second.")
+    }
+    func lyric(_ line: String, enterMode: Bool = true, transition: Int = 0) throws -> [String: Any] {
+        guard (0...4).contains(transition) else { throw fail("invalid_transition", "歌词切换动效需要0～4。") }
+        guard !line.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }), line.utf8.count <= 4096 else {
+            throw fail("invalid_lyric", "歌词必须为单行；输入最多4096字节，设备容量内按完整字符截断。")
+        }
+        try open()
+        try send(0xE7, [14], typeOverride: 0xEC)
+        let capacity = try wait(0xE7)
+        guard capacity.count >= 4, capacity[0] == 14, capacity[1] > 0, capacity[2] > 0, capacity[2] <= 55 else {
+            throw fail("unsupported_lyrics", "设备未返回有效歌词容量，未发送文字。")
+        }
+        if !line.isEmpty && enterMode {
+            let before = try readScreen(typeOverride: 0xEC)
+            guard before.count >= 12, before[4] == 0 else {
+                throw fail("unsupported_lyric_mode", "设备未提供支持的音乐歌词模式，未切换屏幕。")
+            }
+            // EE keeps music options in bytes 9...11, separately from canvas 6...8.
+            // EF action 1 selects music mode 0, enabled 1, lyric style 0, transition 0.
+            do {
+                try send(0xEF, [2] + Array(before[1...4]) + [0, 1, 255, 255], typeOverride: 0xEC)
+                progress()
+                try send(0xEF, [1] + Array(before[1...4]) + [0, 1, 0, UInt8(transition)], typeOverride: 0xEC)
+                progress()
+                let after = try readScreen(typeOverride: 0xEC)
+                guard after.count >= 12, after[1...4].elementsEqual(before[1...4]),
+                      after[9] == 1, after[10] == 0, after[11] == UInt8(transition) else {
+                    let originalOptions = before[5] == 0 ? Array(before[9...11]) : Array(before[6...8])
+                    try send(0xEF, [1] + Array(before[1...5]) + originalOptions, typeOverride: 0xEC)
+                    throw EngineError(code: "lyric_mode_verify_failed", message: "歌词模式读回未确认，已尝试恢复原模式。", details: ["before": before.map(Int.init), "after": after.map(Int.init)])
+                }
+            }
+        }
+        let limit = min(Int(capacity[1]) * 3, 255)
+        let (text, packets) = try lyricPacketPlan(line, limit: limit, packetSize: Int(capacity[2]))
+        let bytes = Array(text.utf8)
+        var allAcknowledged = !bytes.isEmpty
+        if bytes.isEmpty {
+            // Some firmware does not acknowledge an empty clear; canvas restoration
+            // remains responsible for leaving the lyrics display on stop.
+            try send(0xE8, [14, 0], typeOverride: 0xEC)
+            progress(0.02)
+        }
+        for packet in packets {
+            responses.removeAll(where: { $0.0 == 0xE8 })
+            try send(0xE8, [14, UInt8(bytes.count)] + packet, typeOverride: 0xEC)
+            // This PixelBar firmware sends no E8 ACK. Do not turn an optional
+            // response into a timeout; still reject an explicit negative reply.
+            progress(0.025)
+            if let index = responses.firstIndex(where: { $0.0 == 0xE8 }) {
+                let ack = responses.remove(at: index).1
+                guard ack.first == 1 else { throw fail("lyric_rejected", "设备拒绝接收歌词分包。") }
+            } else { allAcknowledged = false }
+        }
+        return ["status": "sent", "source": 14, "text": text, "bytes": bytes.count, "packetBytes": packets.map { $0.count }, "acknowledged": allAcknowledged, "truncated": text != line, "visualVerified": false]
+    }
+    func readLyric() throws -> [String: Any] {
+        try open(); try send(0xE7, [14], typeOverride: 0xEC)
+        let result = try wait(0xE7)
+        guard result.count >= 4, result[0] == 14 else { throw fail("invalid_lyric_readback", "歌词读回格式无效。") }
+        let length = Int(result[3]), bytes = Array(result.dropFirst(4).prefix(length))
+        return ["source": 14, "maxLength": Int(result[1]), "packetSize": Int(result[2]), "length": length, "receivedBytes": bytes.count,
+                "complete": bytes.count == length, "utf8Valid": String(bytes: bytes, encoding: .utf8) != nil,
+                "text": String(bytes: bytes, encoding: .utf8) ?? "", "bytes": bytes.map(Int.init)]
     }
     func silentPush(_ raw: Data, rgb: [UInt8]? = nil, animationDelay: Int? = nil, notice: String = "屏幕更新中") throws -> [String: Any] {
         try open()
@@ -456,6 +537,33 @@ do {
     }
     switch args.first {
     case "quota" where args.count == 1: emit(try quota())
+    case "lyric" where args.count == 2 || args.count == 3:
+        guard let transition = args.count == 3 ? Int(args[2]) : 0 else { throw fail("invalid_transition", "歌词动效无效。") }
+        emit(try HID().lyric(args[1], transition: transition))
+    case "lyric-line" where args.count == 2: emit(try HID().lyric(args[1], enterMode: false))
+    case "lyric-read" where args.count == 1: emit(try HID().readLyric())
+    case "lyric-plan" where args.count == 4:
+        guard let size = Int(args[2]), let limit = Int(args[3]) else { throw fail("invalid_capacity", "需要包容量和总容量。") }
+        let (text, packets) = try lyricPacketPlan(args[1], limit: limit, packetSize: size)
+        emit(["text": text, "packets": packets.map { $0.map(Int.init) }])
+    case "demo-news" where args.count == 2:
+        let text = Array(args[1].utf8)
+        guard !text.isEmpty, text.count <= 240, !args[1].unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else { throw fail("invalid_text", "新闻需要单行文字，最多240字节。") }
+        let hid = try HID(); try hid.open()
+        try hid.send(0xE7, [9], typeOverride: 0xEC)
+        let cap = try hid.wait(0xE7)
+        guard cap.count >= 4, cap[0] == 9, cap[2] > 0, cap[2] <= 55, text.count <= min(Int(cap[1]) * 3, 255) else { throw fail("invalid_capacity", "新闻超出设备容量。") }
+        for offset in stride(from: 0, to: text.count, by: Int(cap[2])) {
+            try hid.send(0xE8, [9, UInt8(text.count)] + Array(text[offset..<min(text.count, offset + Int(cap[2]))]), typeOverride: 0xEC)
+            hid.progress(0.02)
+        }
+        emit(["status": "sent", "source": 9, "bytes": text.count, "direct": true])
+    case let command where ["demo-image", "demo-animation"].contains(command):
+        guard args.count == (command == "demo-image" ? 2 : 3), args[1].hasPrefix("/") else { throw fail("usage", "需要绝对路径帧文件。") }
+        let data = try Data(contentsOf: URL(fileURLWithPath: args[1]))
+        let delay = command == "demo-animation" ? Int(args[2]) : nil
+        guard command == "demo-image" ? data.count == 1024 : (data.count >= 2048 && data.count <= 61440 && data.count % 1024 == 0 && delay != nil && (100...60000).contains(delay!)) else { throw fail("invalid_frame", "需要1024字节图片，或2–60帧动画。") }
+        emit(try HID().push(data, animationDelay: delay))
     case "status" where args.count == 1:
         let hid = try HID()
         var busy = false

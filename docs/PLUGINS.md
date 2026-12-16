@@ -1,5 +1,30 @@
 # 元素插件与数据来源 v1
 
+## 稳定接入约定（2026-10-18）
+
+保留本地文件安装方式，不减少插件数量，不引入在线脚本执行入口。一个插件文件即可被后台发现、在工具箱出现、生成侧栏与独立配置窗口，并由网页和后台共用渲染。安装后需重启后台并刷新网页；**暂不支持热加载**。
+
+模板：[templates/my-component.mjs](templates/my-component.mjs)。打包 App 中也附有 `Contents/Resources/integration/my-component.mjs` 与本规范。复制并修改模板的唯一 id，再放进菜单栏“打开插件与数据目录”中的 `plugins/` 文件夹。外部文件名允许 `.js` / `.mjs`，只支持单文件，无自动依赖安装。
+
+manifest 可声明 `apiVersion:1`（旧插件缺省按v1）、`category:'text'|'data'|'shape'`、`name/description/width/height/schema`。外部插件不能占用内置/已加载插件id；非法版本、重复属性和不支持的控件会给出加载错误。
+
+统一属性格式：
+
+```js
+{name:'speed', label:'速度', type:'number', min:1, max:10, default:3,
+ group:'动画设置', order:2, visibleWhen:{name:'animated', value:true}}
+```
+
+- 控件类型：`text/textarea/number/boolean/select/segmented`；后两者提供 `options:[{value,label}]`。
+- `group` 将关联参数放在同组，组内 `order` 排序；未声明时按内置通用规则归类。
+- `visibleWhen` 支持 `{name,value}`、`{name,not}`、`{name,values:[...]}`；数组代表全部条件均满足。隐藏控件保留原值，不重置用户配置。
+- `render(ctx,element,data)` 同步绘制，不写文件、不访问DOM、不抓取网络、不依赖全局计时器。
+- `measure(element,data)` 返回内容尺寸，不含通用边框；由编辑器统一处理适配和裁剪。
+- `data.providers[id]` 读取真实数据与新鲜度，缺失值用 `--`，不能把缺失伪装成0。采集通过独立 Provider 实现。
+- 未修改的旧场景不补写新的外观参数；新增厚度/样式由用户显式选择。
+
+这是一份**可信本机扩展协议，不是安全沙箱**。模块导入本身可执行代码，因此合同校验不能保护恶意模块；只安装可信文件。网页不接受拖入JS后直接运行。
+
 ## 元素插件
 
 开发源码时在 `web/plugins/` 增加一个 `.js` ES module。App 使用者则在菜单栏打开扩展目录，放入 `plugins/my-value.mjs`。重启服务后自动发现；左侧出现插件，可直接拖入画布。
@@ -54,7 +79,7 @@ Provider在本机 Node 进程中运行，权限等同伴侣用户。不要返回
 
 ## 素材框与内容测量
 
-通用属性 `props.frameEnabled` 控制屏幕像素边框，`props.autoFit` 控制自动适配，均默认关闭。编辑器辅助范围框不会导出。边框启用时插件收到的元素坐标与尺寸已内缩2px，无需自行重复留白。
+通用属性 `props.frameEnabled` 控制屏幕像素边框，旧场景缺省关闭；`props.autoFit` 在新建组件时默认开启，旧场景缺省不迁移。编辑器辅助范围框不会导出。边框启用时插件收到的元素坐标与尺寸已内缩2px，无需自行重复留白。
 
 插件可额外导出 `measure(element, data)`，返回原生内容 `{width,height}`（不含通用边框）。网页与后台都调用同一函数；它应是无网络、无状态修改的纯函数。参考 B站插件的三档图标。没有 measure 的第三方插件仍可使用框适配按钮，采用当前绘图宽度下的像素范围估测；布局型图形保留绘图区域。
 
@@ -66,3 +91,5 @@ Provider在本机 Node 进程中运行，权限等同伴侣用户。不要返回
 工具箱点击/拖入使用统一独立预览窗，从插件schema默认值创建临时元素，默认 `props.autoFit=true`；旧场景没有该字段时不自动迁移。schema中的文本/多行/数值/布尔/选项均可配置，使用共享renderer与measure绘制本组件，不加入现有场景；只有确认添加才生成一个可撤销的新图层。取消不调用场景保存、设备上传或数据Provider网络采集。
 
 没有空位时显示碰撞提示，按钮明确标注“确认添加（存在重叠）”。预览坐标固定原点便于查看样式，最终放置坐标通过 X/Y 指定；自动适配开启时框宽/高只读，关闭后可手调。用户仍需保存场景才能供后台自动推送使用。
+
+选中已有组件后，侧栏“精细编辑…”复用同一窗口，对现有元素深拷贝后编辑。取消/Esc不影响原元素；应用保留原id、类型和图层顺序，生成一次撤销记录，不自动保存/上传。碰撞检查排除被编辑元素本身。

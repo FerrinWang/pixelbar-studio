@@ -5,8 +5,13 @@ import {renderFrame,normalizeScene} from '../web/core/render.js';
 import {readFile} from 'node:fs/promises';
 import {bitmapFonts,registerBitmapFont,rasterizeText} from '../web/core/bitmap-fonts.js';
 for(const f of bitmapFonts)registerBitmapFont(JSON.parse(await readFile(new URL('../web/fonts/'+f.id+'.json',import.meta.url),'utf8')));
-test('All bundled fonts render Chinese and mixed case Latin at native height',()=>{
- for(const f of bitmapFonts){const r=rasterizeText('中文用量 Abc 123',f.id,256,32);assert.ok(r.pixels.some(Boolean));assert.deepEqual(r.missing,[]);assert.equal(r.clipped,false);assert.equal(r.height,f.height);}
+test('Bundled fonts render their declared language at native height; English-only never pretends CJK support',()=>{
+ for(const f of bitmapFonts){const r=rasterizeText(f.scope==='latin'?'AaBb 0123 5H WK':'中文用量 Abc 123',f.id,256,32);assert.ok(r.pixels.some(Boolean),f.id);assert.deepEqual(r.missing,[],f.id);assert.equal(r.clipped,false,f.id);assert.equal(r.height,f.height);if(f.scope==='latin')assert.ok(rasterizeText('中文',f.id,256,32).missing.length>0,'incidental Chinese symbols must not imply complete Chinese support');}
+});
+test('Six new choices have distinct author glyphs, preserved licensing and reproducible source records',async()=>{
+ const source=JSON.parse(await readFile(new URL('../web/fonts/library-sources.json',import.meta.url),'utf8'));assert.equal(source.length,6);
+ const pictures=[];for(const record of source){assert.match(record.sourceSHA256,/^[a-f0-9]{64}$/);const license=await readFile(new URL('../web/fonts/licenses/'+record.id+'/LICENSE.txt',import.meta.url),'utf8');assert.ok(license.length>500);assert.match(license,/SIL OPEN FONT|MIT License|Redistribution and use|permission to use, copy, modify/);const font=bitmapFonts.find(f=>f.id===record.id);assert.ok(font);const text=font.scope==='latin'?'AaBb 0123':'中文 Abc 123',r=rasterizeText(text,font.id,256,32);pictures.push(JSON.stringify(r.pixels));assert.deepEqual(r.missing,[]);}
+ assert.equal(new Set(pictures).size,6);
 });
 test('Multiline integer scaling and clipping are explicit',()=>{
  const r=rasterizeText('中文\nEnglish','fusion12',96,25);assert.equal(r.height,25);assert.equal(r.clipped,false);

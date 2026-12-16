@@ -7,5 +7,7 @@ export function receiveNotification(previous,data,now=Date.now()){
  for(const key of Object.keys(channels))if(channels[key].expiresAt<=now)delete channels[key];
  if(!Object.hasOwn(channels,channel)&&Object.keys(channels).length>=8)throw new Error('最多保留8个通知频道');
  const message={channel,title,text:data.text,receivedAt:now,expiresAt:now+ttl*1000};channels[channel]=message;
- return {channels,message};
+ const latest={...(previous?.latest||{}),[channel]:message};for(const old of Object.keys(latest).sort((a,b)=>latest[b].receivedAt-latest[a].receivedAt).slice(8))delete latest[old];
+ return {channels,latest,message};
 }
+export function notificationNotice(text){let result='',units=0;for(const char of String(text).replace(/[\p{Cc}]/gu,' ')){const cost=char.codePointAt(0)<=127?15:32;if(units+cost>480)break;result+=char;units+=cost;}return result.trim()||'收到新消息';}

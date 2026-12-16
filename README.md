@@ -2,7 +2,11 @@
 
 独立、开放、local-first 的 PixelBar 像素屏编辑器。网页拖入元素，本地伴侣负责真实数据与 USB 推送。**这是一个新项目，不是 RF OLED 的移植或复刻。**
 
+本项目源码采用 [MIT License](LICENSE)。第三方字体及 MediaRemote Adapter 保留各自许可证，详见 [NOTICE](NOTICE)。
+
 ## 功能
+
+- 2026-10-18 工作台升级：分类搜索、Cmd/Ctrl K操作面板、草稿恢复、图层隐藏/锁定/重命名、可选磁吸、动画缩略图时间线、上传体积预览和移动端布局。[更新与回退说明](docs/STUDIO-UX-2026-10-18.md)。
 
 - 独立“Codex 重置倒计时”组件，5H/WK任选，倒计时、日期、时间分别开关；不替代原额度组件字段。“设备与灯光”页支持后台条件提醒：重置前指定分钟数/重置时，规则默认关闭，静音推送，网页关闭仍运行。中文15字/大写英文32字提示限制已接入，混排按比例估算。见 [倒计时与提醒](docs/REMINDERS.md)。
 
@@ -19,6 +23,9 @@
 - 同一套 DOM-free 渲染器用于浏览器与后台；可信本地元素插件 / 数据 Provider 接口。
 - 基础信息组件：填写 UID 显示完整 B站粉丝数（60秒缓存），其他 App 通过本机接口发送中文文字通知（频道、换行、有效期）。见 [docs/INFORMATION.md](docs/INFORMATION.md)。
 
+- 网易云歌词与 TXT 提词器，原生文字切换动效、同步偏移及后台画布联动，见 [使用说明](docs/NETEASE-LYRICS.md)。
+- 独立拍摄演示工具支持图片、30/40 帧动画对照与新闻文字，见 [演示说明](demo/README.md)。
+
 ## 直接使用 macOS App
 
 打开 `dist/PixelBar Studio.app`，菜单栏会出现 `▦ PB` 并打开本地网页。先正常退出 TempoHub，避免它独占设备。App 不会强行结束其他程序，也不修改 TempoHub 文件。
@@ -31,10 +38,11 @@
 
 ## 从源码运行
 
-要求 Node.js ≥20.11、macOS + Xcode Command Line Tools（Swift），以及已经安装并登录 ChatGPT/Codex 的本地 Codex CLI。网页预览 / 测试可跨平台，当前硬件适配器只实现 macOS。
+要求 Node.js ≥20.11、macOS + Xcode Command Line Tools（Swift）、CMake（网易云播放读取组件），以及已经安装并登录 ChatGPT/Codex 的本地 Codex CLI。网页预览 / 测试可跨平台，当前硬件适配器只实现 macOS。
 
 ```sh
 npm run build:engine
+npm run build:media
 npm start
 ```
 
@@ -76,7 +84,7 @@ App 用户的插件放在状态目录下 `extensions/plugins/*.mjs`；数据来�
 
 这里的“用量”是 **Codex 配额窗口已用比例**，不是所有 GPT / ChatGPT 消息用量、token总数或 API 账单。数据读取使用官方只读 [`account/rateLimits/read`](https://learn.chatgpt.com/docs/app-server)，优先选择 `rateLimitsByLimitId.codex`。登录过期、网络失败或窗口缺失会显示未知 / 过期，不使用模拟额度冒充真实值。5小时/周标签对应本机当前窗口，其他账户窗口应按实际返回时长理解。
 
-MIT；独立社区项目，不隶属 EDIFIER 或 OpenAI。开源准备已包括源码、文档、测试与许可证，但尚未创建或发布远程仓库。
+MIT；独立社区项目，不隶属 EDIFIER 或 OpenAI。开源准备已包括源码、文档、测试与许可证，源码现已公开发布于 GitHub。
 
 ## English
 

@@ -20,3 +20,24 @@ web/fonts/licenses (Contents/Resources/studio/web/fonts/licenses in the app).
 Sources: https://github.com/TakWolf/fusion-pixel-font
          https://github.com/TakWolf/ark-pixel-font
 See docs/FONTS.md for provenance and reproducible conversion.
+
+Additional fonts: Ark Pixel 10px from official 2026.10.16 BDF (SIL OFL 1.1),
+and GNU Unifont 16px from official 17.0.05 HEX (distributed under SIL OFL 1.1;
+upstream also offers GPL-2.0-or-later with font embedding exception).
+Original license/copyright notices are in web/fonts/licenses/ark10 and
+web/fonts/licenses/unifont16. Source: https://unifoundry.com/unifont.html
+
+2026-10-24 additions (font data is NOT under the app's MIT license):
+PB 趣味点阵 / PB 趣味粗体: converted BoutiqueBitmap9x9 1.93 by Scott0107000,
+SIL OFL 1.1, retaining the full inherited copyright and license notices.
+PB 方格点阵: converted Cubic 11 v1.500 by ACh-K, SIL OFL 1.1 with inherited
+M+ notices. Converted OFL fonts use new primary names and retain attribution.
+Spleen 5x8 by Frederic Cambus: BSD-2-Clause.
+Cozette 1.30.0 by the-moonwitch: MIT (font's own license).
+Tamzen 6x12 by Suraj N. Kurapati, based on Tamsyn by Scott Fial:
+original permissive permission to use, copy, modify and distribute.
+Full original licenses, source URLs and checksums are bundled per font under
+web/fonts/licenses; see web/fonts/library-sources.json and docs/FONTS.md.
+MediaRemote Adapter (vendor/mediaremote-adapter), BSD 3-Clause License.
+Copyright (c) 2025, Jonas van den Berg and contributors.
+Full license: vendor/mediaremote-adapter/LICENSE; bundled companion/mediaremote/LICENSE.

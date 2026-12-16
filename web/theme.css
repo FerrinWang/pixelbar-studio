@@ -1,0 +1,37 @@
+/* Colors mapped from supplied 0.6 standard. No reference fixed widths/heights.
+   A scoped body ID wins over legacy rules, including late-loaded dialogs. */
+body#pixelbar-studio-theme[data-mode]{--bg:var(--ui-bg);--panel:var(--ui-paper);--surface:var(--ui-paper);--line:var(--ui-line);--muted:var(--ui-muted);--cyan:var(--ui-accent);--orange:var(--ui-accent);background:var(--ui-bg)!important;color:var(--ui-ink)!important}
+body#pixelbar-studio-theme[data-mode] :is(.workspace,.workbench-tabs,.workspace-actions,.preview-dock,.editor-scroll,.animation-area,.device-area){background:var(--ui-bg)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode]>header{background:var(--ui-header-bg)!important;color:var(--ui-header-ink)!important;border-bottom-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] :is(.palette,.inspector){background:var(--ui-sidebar-bg)!important;color:var(--ui-sidebar-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] :is(.plugin,.layers-panel,.property-group,.placement-controls,.frame-tools,.canvas-helpers,.canvas-options,.layout-tools,.connection-bar,.device-preview,.device-control-card,.settings-panel,.settings-row,.animation-panel,.component-property-group,.component-preview-options,.font-picker-card,.icon-editor-body,.icon-previews,.guided-calibration,.calibration-panel,.reminder-panel,.reminder-rule,.timer-controls,.firmware-color-preview,.scene-diagnostics,.quota-cards>div){background:var(--ui-card-bg)!important;color:var(--ui-card-ink)!important;border-color:var(--ui-line)!important;box-shadow:none!important}
+body#pixelbar-studio-theme[data-mode] :is(.eyebrow,.inspector-kicker,.muted,.note,.text-metrics,.canvas-meta,#scene-stat,#frame-size,.editor-help,.property,.component-preview-metrics,.device-save-hint,.preview-colors,.lighting-preview-stage,.preview-color-details,.settings-panel>small,.save-chip,.auto){color:var(--ui-muted)!important}
+body#pixelbar-studio-theme[data-mode] :is(h1,h2,h3,h4,strong,label,legend,summary,.plugin small,.layer small,.device-control-card p,.command-results small,.guided-calibration p,.guided-calibration th,.calibration-chart-toolbar strong){color:inherit!important}
+body#pixelbar-studio-theme[data-mode] button:not([style*="background"]):not(.icon-pixel-grid button){background:var(--ui-secondaryButton-bg)!important;color:var(--ui-secondaryButton-ink)!important;border-color:var(--ui-secondaryButton-line)!important;box-shadow:none!important}
+body#pixelbar-studio-theme[data-mode] button:hover:not(:disabled):not([style*="background"]):not(.icon-pixel-grid button){border-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] button:is(.primary,.orange),body#pixelbar-studio-theme[data-mode] button[aria-pressed=true]:not([style*="background"]):not(.icon-pixel-grid button){background:var(--ui-primaryButton-bg)!important;color:var(--ui-primaryButton-ink)!important;border-color:var(--ui-primaryButton-line)!important}
+body#pixelbar-studio-theme[data-mode] .workbench-tabs button[aria-pressed=true]{background:var(--ui-activeTab-bg)!important;color:var(--ui-activeTab-ink)!important;border-color:var(--ui-activeTab-line)!important}
+body#pixelbar-studio-theme[data-mode] :is(input:not([type=checkbox]):not([type=color]):not([type=range]),textarea,select){background:var(--ui-input-bg)!important;color:var(--ui-input-ink)!important;border-color:var(--ui-input-line)!important;caret-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] :is(input,select){accent-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] :is(.canvas-toolbar,.device-apply-bar,.command-results,.icon-editor header,.icon-editor footer){background:var(--ui-soft)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] .canvas-toolbar label,body#pixelbar-studio-theme[data-mode] .device-preview-controls>strong{color:var(--ui-ink)!important}
+body#pixelbar-studio-theme[data-mode] :is(.layer,.device-control-card output,.device-preview-controls){color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] .layer.active{background:var(--ui-soft)!important;color:var(--ui-ink)!important;box-shadow:inset 3px 0 var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] dialog{background:var(--ui-dialog-bg)!important;color:var(--ui-dialog-ink)!important;border-color:var(--ui-dialog-line)!important}
+body#pixelbar-studio-theme[data-mode] dialog :is(header,footer){background:var(--ui-dialog-bg)!important;color:var(--ui-dialog-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] dialog :is(.muted,legend,.component-preview-metrics,.icon-grid-caption,.icon-editor-feedback,p,small){color:var(--ui-muted)!important}
+body#pixelbar-studio-theme[data-mode] :is(.draft-recovery,.component-preview-warning){background:var(--ui-notice-bg)!important;color:var(--ui-notice-ink)!important;border-color:var(--ui-notice-line)!important}
+body#pixelbar-studio-theme[data-mode] :is(.brand b,.brand small,.logo,.local){color:var(--ui-header-ink)!important}
+body#pixelbar-studio-theme[data-mode] :is(.error,.warning){color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode]>footer{background:var(--ui-soft)!important;color:var(--ui-muted)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] #plugins .plugin::before{background:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] #plugins .plugin:is(:hover,:focus-visible){border-left-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] :focus-visible{outline-color:var(--ui-accent)!important}
+body#pixelbar-studio-theme[data-mode] #ui-theme-toggle{white-space:nowrap;min-width:74px}
+/* Explicit priority over the generic secondary-button exclusions above. */
+body#pixelbar-studio-theme[data-mode] button:is(.primary.primary.primary,.orange.orange.orange){background:var(--ui-primaryButton-bg)!important;color:var(--ui-primaryButton-ink)!important;border-color:var(--ui-primaryButton-line)!important}
+body#pixelbar-studio-theme[data-mode] button[aria-pressed=true][aria-pressed=true][aria-pressed=true]:not(.icon-pixel-grid button):not([style*="background"]){background:var(--ui-activeTab-bg)!important;color:var(--ui-activeTab-ink)!important;border-color:var(--ui-activeTab-line)!important}
+body#pixelbar-studio-theme[data-mode] #plugins button.plugin{background:var(--ui-card-bg)!important;color:var(--ui-card-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] :is(.calibration-fields,.calibration-sample,.command-results,.animation-controls,.animation-presets,.device-preview-dock,.lighting-preview-dock,.reminders-panel,.settings-card,.settings-section,.calibration-extra,.calibration-advanced,.preview-color-details[open] .preview-colors){background:var(--ui-card-bg)!important;color:var(--ui-card-ink)!important;border-color:var(--ui-line)!important}
+body#pixelbar-studio-theme[data-mode] :is(.workspace-action-status,#workspace-device-state){color:var(--ui-muted)!important}
+body#pixelbar-studio-theme[data-mode] .plugin .icon{color:var(--ui-accent)!important}

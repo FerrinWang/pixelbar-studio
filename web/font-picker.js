@@ -1,0 +1,13 @@
+import {bitmapFonts,rasterizeText} from './core/bitmap-fonts.js';
+export function openFontPicker({value,onSelect}){
+ if(document.querySelector('.font-picker'))return;
+ if(!document.querySelector('link[href="/font-picker.css"]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/font-picker.css';document.head.append(link);}
+ const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='font-picker';dialog.setAttribute('aria-label','字体样张与选择');
+ const title=document.createElement('h2'),hint=document.createElement('p'),filters=document.createElement('div'),grid=document.createElement('div'),close=document.createElement('button');title.textContent='选择像素字体';hint.textContent='原生点阵放大预览；英文专用不回退成中文。中文覆盖并非完整Unicode，缺字会在组件中提示。选择后只修改当前组件，取消不改。';filters.className='font-picker-filters';grid.className='font-picker-grid';close.textContent='取消';close.onclick=()=>dialog.close();let filter='all';
+ function paint(){grid.replaceChildren();for(const font of bitmapFonts.filter(f=>filter==='all'||f.scope===filter)){
+  const card=document.createElement('button');card.type='button';card.className='font-picker-card';card.setAttribute('aria-label','选择字体 '+font.label);card.setAttribute('aria-pressed',String(value===font.id));const label=document.createElement('strong'),detail=document.createElement('small'),canvas=document.createElement('canvas');label.textContent=font.label;detail.textContent=`${font.style} · ${font.height}px行高 · ${font.license}`;
+  const sample=font.scope==='latin'?'AaBb 0123 5H WK':'中文像素 AaBb 0123',r=rasterizeText(sample,font.id,256,32),c=canvas.getContext('2d');canvas.width=256;canvas.height=Math.max(18,font.height+4);c.fillStyle='#08130d';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#d0edaa';for(let y=0;y<32;y++)for(let x=0;x<256;x++)if(r.pixels[y*256+x])c.fillRect(x,y+2,1,1);canvas.setAttribute('aria-label',font.label+'样张');card.append(label,canvas,detail);card.onclick=()=>{onSelect(font.id);dialog.close();};grid.append(card);
+ }}
+ for(const [key,text] of [['all','全部'],['cjk','中英文字体'],['latin','英文专用']]){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(key===filter));b.onclick=()=>{filter=key;for(const child of filters.children)child.setAttribute('aria-pressed',String(child===b));paint();};filters.append(b);}
+ dialog.append(title,hint,filters,grid,close);dialog.addEventListener('keydown',event=>event.stopPropagation());dialog.addEventListener('close',()=>{dialog.remove();previous?.focus();},{once:true});document.body.append(dialog);paint();dialog.showModal();
+}

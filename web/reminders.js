@@ -1,13 +1,13 @@
 import {noticeError,noticeMetrics} from './core/notice-policy.js';
 export async function setupReminders({api,message}){
- const panel=document.createElement('section');panel.className='reminder-panel';
- const title=document.createElement('h2');title.textContent='Codex 条件提醒';
+ const panel=document.createElement('details');panel.className='reminder-panel';
+ const title=document.createElement('summary');title.textContent='Codex 条件提醒';
  const hint=document.createElement('p');hint.className='muted';hint.textContent='默认关闭。启用后即使网页关闭也由伴侣后台检测，每15秒检查一次；静音新闻提醒后显示已保存画布。自动推送开关不影响已启用提醒。';
  const list=document.createElement('div');list.className='reminder-rules';const actions=document.createElement('div');actions.className='actions';
  const add=document.createElement('button');add.type='button';add.textContent='增加提醒规则';const save=document.createElement('button');save.type='button';save.textContent='保存提醒设置';save.disabled=true;const state=document.createElement('p');state.className='muted';state.setAttribute('role','status');
  actions.append(add,save);panel.append(title,hint,list,actions,state);document.querySelector('.settings-panel').append(panel);
  let config={version:1,rules:[]},saved=null,dirty=false,loaded=false;
- function update(){dirty=saved!==JSON.stringify(config);save.disabled=!loaded;state.textContent=dirty?'提醒设置未保存；已有规则仍按保存版本运行':'已保存 · 新规则默认关闭，不会自动发送测试通知';add.disabled=config.rules.length>=20;}
+ function update(){dirty=saved!==JSON.stringify(config);title.textContent=`Codex 条件提醒 · ${config.rules.filter(rule=>rule.enabled).length} 项启用${dirty?' · 未保存':''}`;save.disabled=!loaded;state.textContent=dirty?'提醒设置未保存；已有规则仍按保存版本运行':'已保存 · 新规则默认关闭，不会自动发送测试通知';add.disabled=config.rules.length>=20;}
  function field(card,label,type,value,change,options=[]){const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement(type==='select'?'select':'input');if(type==='select')for(const [v,text] of options){const o=document.createElement('option');o.value=v;o.textContent=text;input.append(o);}else input.type=type;if(type==='checkbox')input.checked=value;else input.value=value;input.oninput=()=>{change(type==='checkbox'?input.checked:type==='number'?Number(input.value):input.value);update();};wrap.append(input);card.append(wrap);return input;}
  function render(){list.replaceChildren();for(const rule of config.rules){const card=document.createElement('div');card.className='reminder-rule';card.dataset.ruleId=rule.id;
   field(card,'启用提醒','checkbox',rule.enabled,v=>rule.enabled=v);

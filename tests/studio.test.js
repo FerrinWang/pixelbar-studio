@@ -56,8 +56,12 @@ test('local API protects origin, validates frames, persists scene, deduplicates 
  response=await fetch(base+'/api/scene',{method:'PUT',headers,body:JSON.stringify(defaultScene)});assert.equal(response.status,200);assert.deepEqual(JSON.parse(await readFile(join(stateDir,'studio.json'))).scene,defaultScene);
  assert.equal((await fetch(base+'/api/frame',{method:'POST',headers,body:'{"pixels":"garbage"}'})).status,400);
  const frame=renderFrame(defaultScene,{now:0});await app.push(frame);await app.push(frame);assert.equal(pushes,1);await app.push(frame,true);assert.equal(pushes,2);
- response=await fetch(base+'/api/auto',{method:'POST',headers,body:'{"enabled":true}'});assert.equal(response.status,200);await app.tick();assert.ok(pushes>=3);assert.ok(reads>=3);
+ response=await fetch(base+'/api/auto',{method:'POST',headers,body:'{"enabled":true}'});assert.equal(response.status,200);await app.tick();assert.equal(pushes,2,'recent manual upload also prevents an immediate automatic resend');assert.ok(reads>=3);
  const stored=JSON.parse(await readFile(join(stateDir,'studio.json')));assert.equal(stored.autoPush,true);assert.equal(INTERVAL,15000);
+ const componentFrames=Array(3).fill(Buffer.from(frame).toString('base64'));
+ response=await fetch(base+'/api/component-playback',{method:'POST',headers,body:JSON.stringify({frames:componentFrames,delay:250})});assert.equal(response.status,200);
+ assert.equal((await readFile(join(stateDir,'frame.bin'))).length,3072);assert.equal(app.status().autoPush,true);assert.equal(JSON.parse(await readFile(join(stateDir,'studio.json'))).autoPush,true);
+ assert.equal((await fetch(base+'/api/component-playback',{method:'POST',headers,body:JSON.stringify({frames:componentFrames,delay:50})})).status,400);
  assert.equal((await fetch(base+'/api/animation',{method:'POST',headers,body:'{}'})).status,400);
  assert.equal((await fetch(base+'/api/animation',{method:'POST',headers,body:JSON.stringify({frames:[Buffer.from(frame).toString('base64')],delay:1000})})).status,400);
  response=await fetch(base+'/api/animation',{method:'POST',headers,body:JSON.stringify({frames:[Buffer.from(frame).toString('base64'),Buffer.from(frame).toString('base64')],delay:1000})});

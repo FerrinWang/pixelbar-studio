@@ -1,3 +1,4 @@
+import {barHeight} from './bar-appearance.js';
 export function resetText(window,props,key,now=Date.now()){
   const choices=['Countdown','Date','Time'].filter(kind=>props[key+kind]===true);
   if(!choices.length)return '';
@@ -18,8 +19,8 @@ export function quotaLayout(props={},quota=null,now=Date.now()){
   let y=props.showLabel===false?0:compact?7:8;
   const rows=['primary','secondary'].map((key,i)=>{
     const reset=resetText(quota?.[key],props,key,now),row={key,label:i?'WK':'5H',y,reset};
-    y+=compact?13:9;return row;
+    y+=Object.hasOwn(props,'barHeight')?barHeight(props)+(reset?7:3):compact?13:9;return row;
   });
-  const height=Math.max(...rows.map(row=>row.y+(row.reset?12:6)));
-  return {rows,height:compact?height:props.showLabel===false?15:23,width:Math.max(64,...rows.map(row=>row.reset.length*4-1))};
+  const height=Math.max(...rows.map(row=>row.y+(row.reset?barHeight(props)+6:barHeight(props))));
+  return {rows,height:Object.hasOwn(props,'barHeight')||compact?height:props.showLabel===false?15:23,width:Math.max(64,...rows.map(row=>row.reset.length*4-1))};
 }

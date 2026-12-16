@@ -1,0 +1,214 @@
+{
+  "version": "0.6",
+  "preferredMode": "light",
+  "modes": {
+    "light": {
+      "tokens": {
+        "bg": "#ededeb",
+        "paper": "#fafaf8",
+        "ink": "#1b1b1b",
+        "muted": "#646464",
+        "line": "#b6b6b6",
+        "accent": "#bb2432",
+        "soft": "#e7e7e5",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "components": {
+        "header": {
+          "background-color": "rgb(25, 25, 25)",
+          "color": "rgb(241, 241, 241)",
+          "border-top-color": "rgb(241, 241, 241)"
+        },
+        "sidebar": {
+          "background-color": "rgb(223, 223, 220)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(27, 27, 27)"
+        },
+        "card": {
+          "background-color": "rgb(245, 245, 245)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(27, 27, 27)"
+        },
+        "primaryButton": {
+          "background-color": "rgb(187, 36, 50)",
+          "color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(158, 29, 41)"
+        },
+        "secondaryButton": {
+          "background-color": "rgb(230, 230, 230)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(140, 140, 140)"
+        },
+        "input": {
+          "background-color": "rgb(251, 251, 251)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(165, 165, 165)"
+        },
+        "activeTab": {
+          "background-color": "rgb(187, 36, 50)",
+          "color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(140, 140, 140)"
+        },
+        "dialog": {
+          "background-color": "rgb(241, 241, 241)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(187, 36, 50)"
+        },
+        "notice": {
+          "background-color": "rgb(241, 241, 238)",
+          "color": "rgb(27, 27, 27)",
+          "border-top-color": "rgb(196, 196, 192)"
+        },
+        "tag": {
+          "background-color": "rgb(246, 231, 232)",
+          "color": "rgb(161, 29, 42)",
+          "border-top-color": "rgb(215, 167, 172)"
+        }
+      },
+      "variables": {
+        "--ui-bg": "#ededeb",
+        "--ui-paper": "#fafaf8",
+        "--ui-ink": "#1b1b1b",
+        "--ui-muted": "#646464",
+        "--ui-line": "#b6b6b6",
+        "--ui-accent": "#bb2432",
+        "--ui-soft": "#e7e7e5",
+        "--ui-header-bg": "rgb(25, 25, 25)",
+        "--ui-header-ink": "rgb(241, 241, 241)",
+        "--ui-header-line": "rgb(241, 241, 241)",
+        "--ui-sidebar-bg": "rgb(223, 223, 220)",
+        "--ui-sidebar-ink": "rgb(27, 27, 27)",
+        "--ui-sidebar-line": "rgb(27, 27, 27)",
+        "--ui-card-bg": "rgb(245, 245, 245)",
+        "--ui-card-ink": "rgb(27, 27, 27)",
+        "--ui-card-line": "rgb(27, 27, 27)",
+        "--ui-primaryButton-bg": "rgb(187, 36, 50)",
+        "--ui-primaryButton-ink": "rgb(255, 255, 255)",
+        "--ui-primaryButton-line": "rgb(158, 29, 41)",
+        "--ui-secondaryButton-bg": "rgb(230, 230, 230)",
+        "--ui-secondaryButton-ink": "rgb(27, 27, 27)",
+        "--ui-secondaryButton-line": "rgb(140, 140, 140)",
+        "--ui-input-bg": "rgb(251, 251, 251)",
+        "--ui-input-ink": "rgb(27, 27, 27)",
+        "--ui-input-line": "rgb(165, 165, 165)",
+        "--ui-activeTab-bg": "rgb(187, 36, 50)",
+        "--ui-activeTab-ink": "rgb(255, 255, 255)",
+        "--ui-activeTab-line": "rgb(140, 140, 140)",
+        "--ui-dialog-bg": "rgb(241, 241, 241)",
+        "--ui-dialog-ink": "rgb(27, 27, 27)",
+        "--ui-dialog-line": "rgb(187, 36, 50)",
+        "--ui-notice-bg": "rgb(241, 241, 238)",
+        "--ui-notice-ink": "rgb(27, 27, 27)",
+        "--ui-notice-line": "rgb(196, 196, 192)",
+        "--ui-tag-bg": "rgb(246, 231, 232)",
+        "--ui-tag-ink": "rgb(161, 29, 42)",
+        "--ui-tag-line": "rgb(215, 167, 172)"
+      }
+    },
+    "dark": {
+      "tokens": {
+        "bg": "#181818",
+        "paper": "#242424",
+        "ink": "#ededeb",
+        "muted": "#b4b4af",
+        "line": "#555552",
+        "accent": "#e14554",
+        "soft": "#353332",
+        "radius": "0px",
+        "shadow": "none"
+      },
+      "components": {
+        "header": {
+          "background-color": "rgb(17, 17, 17)",
+          "color": "rgb(241, 241, 241)",
+          "border-top-color": "rgb(241, 241, 241)"
+        },
+        "sidebar": {
+          "background-color": "rgb(32, 32, 32)",
+          "color": "rgb(237, 237, 235)",
+          "border-top-color": "rgb(73, 73, 71)"
+        },
+        "card": {
+          "background-color": "rgb(36, 36, 36)",
+          "color": "rgb(237, 237, 235)",
+          "border-top-color": "rgb(237, 237, 235)"
+        },
+        "primaryButton": {
+          "background-color": "rgb(186, 43, 58)",
+          "color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(225, 74, 89)"
+        },
+        "secondaryButton": {
+          "background-color": "rgb(52, 52, 50)",
+          "color": "rgb(237, 237, 232)",
+          "border-top-color": "rgb(102, 102, 94)"
+        },
+        "input": {
+          "background-color": "rgb(25, 25, 25)",
+          "color": "rgb(237, 237, 235)",
+          "border-top-color": "rgb(98, 98, 91)"
+        },
+        "activeTab": {
+          "background-color": "rgb(179, 39, 54)",
+          "color": "rgb(255, 255, 255)",
+          "border-top-color": "rgb(239, 179, 187)"
+        },
+        "dialog": {
+          "background-color": "rgb(38, 38, 36)",
+          "color": "rgb(237, 237, 235)",
+          "border-top-color": "rgb(215, 60, 76)"
+        },
+        "notice": {
+          "background-color": "rgb(48, 48, 45)",
+          "color": "rgb(222, 222, 212)",
+          "border-top-color": "rgb(85, 85, 78)"
+        },
+        "tag": {
+          "background-color": "rgb(73, 40, 44)",
+          "color": "rgb(243, 182, 190)",
+          "border-top-color": "rgb(151, 83, 92)"
+        }
+      },
+      "variables": {
+        "--ui-bg": "#181818",
+        "--ui-paper": "#242424",
+        "--ui-ink": "#ededeb",
+        "--ui-muted": "#b4b4af",
+        "--ui-line": "#555552",
+        "--ui-accent": "#e14554",
+        "--ui-soft": "#353332",
+        "--ui-header-bg": "rgb(17, 17, 17)",
+        "--ui-header-ink": "rgb(241, 241, 241)",
+        "--ui-header-line": "rgb(241, 241, 241)",
+        "--ui-sidebar-bg": "rgb(32, 32, 32)",
+        "--ui-sidebar-ink": "rgb(237, 237, 235)",
+        "--ui-sidebar-line": "rgb(73, 73, 71)",
+        "--ui-card-bg": "rgb(36, 36, 36)",
+        "--ui-card-ink": "rgb(237, 237, 235)",
+        "--ui-card-line": "rgb(237, 237, 235)",
+        "--ui-primaryButton-bg": "rgb(186, 43, 58)",
+        "--ui-primaryButton-ink": "rgb(255, 255, 255)",
+        "--ui-primaryButton-line": "rgb(225, 74, 89)",
+        "--ui-secondaryButton-bg": "rgb(52, 52, 50)",
+        "--ui-secondaryButton-ink": "rgb(237, 237, 232)",
+        "--ui-secondaryButton-line": "rgb(102, 102, 94)",
+        "--ui-input-bg": "rgb(25, 25, 25)",
+        "--ui-input-ink": "rgb(237, 237, 235)",
+        "--ui-input-line": "rgb(98, 98, 91)",
+        "--ui-activeTab-bg": "rgb(179, 39, 54)",
+        "--ui-activeTab-ink": "rgb(255, 255, 255)",
+        "--ui-activeTab-line": "rgb(239, 179, 187)",
+        "--ui-dialog-bg": "rgb(38, 38, 36)",
+        "--ui-dialog-ink": "rgb(237, 237, 235)",
+        "--ui-dialog-line": "rgb(215, 60, 76)",
+        "--ui-notice-bg": "rgb(48, 48, 45)",
+        "--ui-notice-ink": "rgb(222, 222, 212)",
+        "--ui-notice-line": "rgb(85, 85, 78)",
+        "--ui-tag-bg": "rgb(73, 40, 44)",
+        "--ui-tag-ink": "rgb(243, 182, 190)",
+        "--ui-tag-line": "rgb(151, 83, 92)"
+      }
+    }
+  }
+}

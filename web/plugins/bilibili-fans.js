@@ -19,13 +19,11 @@ export function measure(e,data){
  return {width:Math.max(icon[0].length+3+(digits*4-1)*scale,offset?rasterizeText(label,titleFont,256,titleHeight).width:0),height:Math.max(icon.length,5*scale)+offset,scale,iconWidth:icon[0].length,iconHeight:icon.length,size,text,label,offset,titleFont,titleHeight};
 }
 export function render(ctx,e,data){
- const uid=String(e.props.uid||'').trim(),entry=data.providers?.bilibili?.value?.accounts?.[uid];
  const {label,text,offset,scale:targetScale,iconWidth,iconHeight,size,titleFont,titleHeight}=measure(e,data);
  if(offset)drawDynamicText(ctx,label,e.x,e.y,e.width,titleHeight,titleFont);
  const availableHeight=Math.max(1,e.height-offset),scale=Math.max(1,Math.min(targetScale,Math.floor((e.width-iconWidth-3)/(text.length*4-1)),Math.floor(availableHeight/5)));
  const rowY=e.y+offset;
  drawTV(ctx,e.x,rowY+Math.max(0,Math.floor((availableHeight-iconHeight)/2)),size,e.props.iconOverrides);
  ctx.text(text,e.x+iconWidth+3,rowY+Math.max(0,Math.floor((availableHeight-5*scale)/2)),scale);
- if(entry?.status==='stale'||entry?.status==='error'||data.providers?.bilibili?.status==='stale')ctx.pixel(e.x+e.width-1,e.y);
 }
 export default {manifest,render,measure};

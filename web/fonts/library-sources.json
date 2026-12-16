@@ -1,0 +1,56 @@
+[
+  {
+    "id": "pbmini11",
+    "source": "https://github.com/scott0107000/BoutiqueBitmap9x9 (1.93; BoutiqueBitmap9x9_1.93.ttf)",
+    "sourceSHA256": "21b20cb3aae4dd6a11a3fe78cc3ba6357052bc92a3448eaa97338e4ffed28a5f",
+    "license": "OFL-1.1 with retained M+ notices",
+    "originalFamily": "BoutiqueBitmap9x9",
+    "glyphs": 13157,
+    "height": 11
+  },
+  {
+    "id": "pbminibold11",
+    "source": "https://github.com/scott0107000/BoutiqueBitmap9x9 (1.93; BoutiqueBitmap9x9_Bold_1.93.ttf)",
+    "sourceSHA256": "21b20cb3aae4dd6a11a3fe78cc3ba6357052bc92a3448eaa97338e4ffed28a5f",
+    "license": "OFL-1.1 with retained M+ notices",
+    "originalFamily": "BoutiqueBitmap9x9",
+    "glyphs": 13157,
+    "height": 11
+  },
+  {
+    "id": "pbgrid14",
+    "source": "https://github.com/ACh-K/Cubic-11/blob/v1.500/fonts/ttf/Cubic_11.ttf",
+    "sourceSHA256": "0193f5f033612496df6b45ee92ac3b335bc6a5a24ff95da55ca87b33e57dcf62",
+    "license": "OFL-1.1 with retained M+ notices",
+    "originalFamily": "Cubic 11",
+    "glyphs": 10268,
+    "height": 14
+  },
+  {
+    "id": "spleen8",
+    "source": "https://github.com/fcambus/spleen/blob/master/spleen-5x8.bdf",
+    "sourceSHA256": "40488184d075d0c752cdd239b441c5ece51e50b353156f2496c756c384ab01cb",
+    "license": "BSD-2-Clause",
+    "originalFamily": "Spleen 5x8 2.2.0",
+    "glyphs": 472,
+    "height": 8
+  },
+  {
+    "id": "cozette13",
+    "source": "https://github.com/the-moonwitch/Cozette/releases/tag/v.1.30.0",
+    "sourceSHA256": "8d740166af3a14053773ac7a8846bf288c8818a44f73ab28d4725d91b03a5639",
+    "license": "MIT",
+    "originalFamily": "Cozette 1.30.0",
+    "glyphs": 6046,
+    "height": 13
+  },
+  {
+    "id": "tamzen12",
+    "source": "https://github.com/sunaku/tamzen-font/blob/master/bdf/Tamzen6x12r.bdf",
+    "sourceSHA256": "f8a41291927783ae9d2c10efc242e53d620ba5ea689daecd943e91f84d5f9203",
+    "license": "Tamsyn/Tamzen permissive",
+    "originalFamily": "Tamzen 6x12",
+    "glyphs": 190,
+    "height": 12
+  }
+]

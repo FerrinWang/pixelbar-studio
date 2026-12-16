@@ -8,6 +8,6 @@ test('appearance calibration leaves input and other target unchanged; reproduces
 });
 test('calibration validates bounded samples, and photo RGB difference is not device accuracy',()=>{
  assert.throws(()=>validateCalibration({version:1,enabled:true,samples:[{target:'screen',input:'#FFF',observed:'#FFFFFF'}]}));
- assert.throws(()=>validateCalibration({version:1,enabled:true,samples:Array(101).fill({})}));
+ assert.throws(()=>validateCalibration({version:1,enabled:true,samples:Array(257).fill({target:'screen',input:'#FFFFFF',observed:'#FFFFFF'})}));
  assert.equal(deltaE76('#FFFFFF','#FFFFFF'),0);assert.ok(deltaE76('#FFFFFF','#000000')>99);
 });

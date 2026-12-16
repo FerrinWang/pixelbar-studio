@@ -1,0 +1,9 @@
+{
+  "id": "tamzen12",
+  "source": "https://github.com/sunaku/tamzen-font/blob/master/bdf/Tamzen6x12r.bdf",
+  "sourceSHA256": "f8a41291927783ae9d2c10efc242e53d620ba5ea689daecd943e91f84d5f9203",
+  "license": "Tamsyn/Tamzen permissive",
+  "originalFamily": "Tamzen 6x12",
+  "glyphs": 190,
+  "height": 12
+}

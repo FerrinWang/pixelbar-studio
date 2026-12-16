@@ -1,0 +1,8 @@
+// Isolated, read-only renderer proof. No engine, settings, cookies or saved scenes.
+import http from 'node:http';
+import {PixelContext} from '../web/core/render.js';
+import {drawBar} from '../web/core/bar-appearance.js';
+const cells=[];
+for(const gap of [0,1,2])for(const value of [.5,1]){const ctx=new PixelContext();drawBar(ctx,0,0,64,12,value,{barStyle:'capsule',barGap:String(gap)},{});let pixels='';for(let y=0;y<12;y++)for(let x=0;x<64;x++)if(ctx.pixels[y*256+x])pixels+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;cells.push(`<section><h2>${gap?'留白 '+gap+' 像素':'贴边填满'} · ${value*100}%</h2><svg viewBox="0 0 64 12" shape-rendering="crispEdges" aria-label="${gap}像素留白 ${value*100}%进度">${pixels}</svg></section>`);}
+const html=`<!doctype html><html lang="zh"><meta charset="utf-8"><title>胶囊进度条修正验证</title><style>body{margin:32px;background:#101810;color:#d7e9c7;font:15px system-ui}h1{font-size:24px}p{color:#afc49d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1100px}section{padding:18px;background:#18231a;border:1px solid #40543a;border-radius:10px}h2{font-size:15px;margin:0 0 18px}svg{display:block;width:100%;background:#070e09;fill:#c5ec98;image-rendering:pixelated}</style><h1>胶囊圆角 · 边框与填充共用像素轮廓</h1><p>左列50%，右列100%。贴边完全填满；留白沿圆弧一致，不与外框局部粘连。此页不连接设备。</p><div class="grid">${cells.join('')}</div></html>`;
+const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(html);});server.listen(4190,'127.0.0.1',()=>console.log('Read-only capsule proof: http://127.0.0.1:4190/'));for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>server.close(()=>process.exit()));

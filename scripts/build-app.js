@@ -1,4 +1,4 @@
-import {mkdir,copyFile,cp,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,copyFile,cp,writeFile,readFile,rm} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {resolve,join} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
@@ -6,6 +6,12 @@ const app=join(root,'dist','PixelBar Studio.app'),contents=join(app,'Contents'),
 const target=(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macosx13.0';
 await mkdir(join(contents,'MacOS'),{recursive:true});await mkdir(join(resources,'runtime'),{recursive:true});
 function run(cmd,args){const result=spawnSync(cmd,args,{cwd:root,stdio:'inherit'});if(result.status!==0)throw new Error(cmd+' failed');}
+run('swift',['-module-cache-path',join(root,'.build-cache'),join(root,'scripts/build-icon.swift'),root]);
+run('iconutil',['-c','icns',join(root,'.build-cache/PixelBar.iconset'),'-o',join(root,'assets/PixelBar.icns')]);
+await copyFile(join(root,'assets/PixelBar.icns'),join(resources,'PixelBar.icns'));
+run(process.execPath,[join(root,'scripts/build-mediaremote.js')]);
+await rm(join(resources,'studio/companion/mediaremote'),{recursive:true,force:true});
+await cp(join(root,'companion/mediaremote'),join(resources,'studio/companion/mediaremote'),{recursive:true,verbatimSymlinks:true});
 run('swiftc',['-target',target,'-module-cache-path',join(root,'.build-cache'),'-O',join(root,'companion/Engine.swift'),'-o',join(resources,'pixelbar-engine'),'-framework','IOKit','-framework','Foundation']);
 run('swiftc',['-target',target,'-module-cache-path',join(root,'.build-cache'),'-O',join(root,'companion/Launcher.swift'),'-o',join(contents,'MacOS','PixelBarStudio'),'-framework','Cocoa']);
 await copyFile(process.execPath,join(resources,'runtime/node'));
@@ -16,12 +22,14 @@ await copyFile(join(root,'NOTICE'),join(resources,'NOTICE'));
 await mkdir(join(resources,'integration'),{recursive:true});
 await copyFile(join(root,'scripts/notify.mjs'),join(resources,'integration/notify.mjs'));
 await copyFile(join(root,'docs/INFORMATION.md'),join(resources,'integration/README.md'));
+await copyFile(join(root,'docs/PLUGINS.md'),join(resources,'integration/PLUGINS.md'));
+await copyFile(join(root,'docs/templates/my-component.mjs'),join(resources,'integration/my-component.mjs'));
 // Node embeds its complete runtime and third-party license text.
 const licensePath=process.env.PIXELBAR_NODE_LICENSE;
 if(!licensePath)throw new Error('Set PIXELBAR_NODE_LICENSE to the official LICENSE file for '+process.version+' before distributing the bundled Node runtime.');
 await copyFile(licensePath,join(resources,'runtime/NODE-LICENSE.txt'));
 await writeFile(join(resources,'runtime/VERSION'),process.version+'\n');
-await writeFile(join(contents,'Info.plist'),`<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>PixelBarStudio</string><key>CFBundleIdentifier</key><string>org.pixelbar.studio</string><key>CFBundleName</key><string>PixelBar Studio</string><key>CFBundleVersion</key><string>1</string><key>CFBundleShortVersionString</key><string>0.1.0</string><key>LSUIElement</key><true/><key>LSMinimumSystemVersion</key><string>13.0</string><key>NSHighResolutionCapable</key><true/></dict></plist>`);
+await writeFile(join(contents,'Info.plist'),`<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CFBundleExecutable</key><string>PixelBarStudio</string><key>CFBundleIdentifier</key><string>org.pixelbar.studio</string><key>CFBundleName</key><string>PixelBar Studio</string><key>CFBundleIconFile</key><string>PixelBar.icns</string><key>CFBundleVersion</key><string>1</string><key>CFBundleShortVersionString</key><string>0.1.0</string><key>LSUIElement</key><true/><key>LSMinimumSystemVersion</key><string>13.0</string><key>NSHighResolutionCapable</key><true/></dict></plist>`);
 for(const file of [join(resources,'runtime/node'),join(resources,'pixelbar-engine'),join(contents,'MacOS','PixelBarStudio')])run('codesign',['--force','--sign','-',file]);
 run('codesign',['--force','--sign','-',app]);run('codesign',['--verify','--deep','--strict',app]);
 console.log('Built '+app+' (local ad-hoc signature; not notarized).');

@@ -1,0 +1,54 @@
+/* Fixed preview and shared actions; only the lower editor region scrolls. */
+.studio-v2 .workspace{overflow:hidden;gap:12px;padding-bottom:12px}
+.studio-v2 .workbench-tabs{position:static;padding:12px 0 10px}
+.studio-v2 .workspace-actions{flex:none;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:0 0 10px;border-bottom:1px solid var(--line)}
+.studio-v2 .workspace-actions .actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.studio-v2 .workspace-actions button{font-size:12px;padding:7px 11px}
+.studio-v2 .workspace-action-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.studio-v2 #workspace-device-state[data-connected=true]{color:#cecece}
+.studio-v2 .workspace-action-status .save-chip{display:inline!important;font-size:11px}
+.studio-v2 .editor-area{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+.studio-v2 .preview-dock{flex:none;min-width:0}
+.studio-v2 .canvas-toolbar{padding:9px 12px;gap:8px;align-items:center}
+.studio-v2 .canvas-toolbar .actions{gap:8px;flex-wrap:wrap}
+.studio-v2 .canvas-toolbar label{font-size:11px}
+.studio-v2 .canvas-toolbar button{min-height:28px;font-size:11px;padding:4px 8px}
+.studio-v2 #viewport{padding:25px 17px 14px;min-height:0;max-height:30dvh;overflow:auto;border-radius:0 0 8px 8px}
+.studio-v2 .canvas-caption{margin-top:16px}
+.studio-v2 .canvas-caption span{font-size:10px}
+.studio-v2 .canvas-meta{padding:9px 1px;font-size:11px;gap:7px}
+.studio-v2 .canvas-meta>span:nth-child(2){display:none}
+.studio-v2 #scene-stat{font-size:11px;margin-left:auto;color:#b5b5b5}
+.studio-v2 .editor-scroll{flex:1 1 0;min-height:80px;overflow:auto;scrollbar-width:thin;scrollbar-color:#5c5c5c transparent;padding:0 5px 12px 0;scrollbar-gutter:stable}
+.studio-v2 .canvas-helpers{border:1px solid #404040;border-radius:7px;margin:4px 0 12px}
+.studio-v2 .canvas-helpers>summary{padding:8px 11px;font-size:12px;color:#b8b8b8}
+.studio-v2 .canvas-helpers .canvas-options,.studio-v2 .canvas-helpers .layout-tools{border-left:0;border-right:0}
+.studio-v2 .layers-panel{margin:0 0 12px;padding:12px}
+.studio-v2 #layers{max-height:none;overflow:visible}
+.studio-v2 .layer-search{display:flex;gap:8px;margin-bottom:10px}
+.studio-v2 .layer-search input{width:0;flex:1;min-width:0;background:#161616;color:#e6e6e6;border:1px solid #4c4c4c;border-radius:6px;padding:8px 10px;font-size:12px}
+.studio-v2 .layer-search button{font-size:11px;padding:5px 9px}
+.studio-v2 .workflow-note{display:none}
+.studio-v2 .editor-help{padding:6px 0 12px;text-align:left;font-size:11px;color:#a6a6a6}
+.studio-v2 .animation-area,.studio-v2 .device-area{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:5px}
+.studio-v2 .connection-bar{margin-top:12px;padding:12px;font-size:11px}
+.studio-v2 .connection-bar>.actions:empty{display:none}
+.studio-v2 .property,.studio-v2 .property-group>summary{font-size:12px}
+.studio-v2 .inspector-kicker{font-size:11px}.studio-v2 .inspector h2{margin-bottom:12px}
+.studio-v2 .component-preview-options{display:block}
+.studio-v2 .component-property-group{border:1px solid #464646;border-radius:7px;margin:14px 0;padding:8px 13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;min-width:0}
+.studio-v2 .component-property-group legend{font-size:12px;color:#d2d2d2;padding:0 7px}
+.studio-v2 .component-property-group>.property,.studio-v2 .component-property-group>label{margin:6px 0;font-size:12px;min-width:0}
+.studio-v2 .component-property-group>label:not(:has(input[type=checkbox])){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}
+.studio-v2 .component-property-group>label>span{line-height:1.6}
+.studio-v2 .component-property-group input:not([type=checkbox]),.studio-v2 .component-property-group select,.studio-v2 .component-property-group textarea{width:100%;min-width:0}
+.studio-v2 .component-preview-canvas{position:sticky;top:0;z-index:1}
+.studio-v2 .animation-presets{margin:16px 0;padding:12px;border:1px solid #4b4b4b;border-radius:8px}
+.studio-v2 .animation-presets h3{font-size:13px;margin:0 0 10px}
+.studio-v2 .animation-preset-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.studio-v2 .animation-preset-list button{display:grid;gap:8px;text-align:left;font-size:12px;padding:10px}
+.studio-v2 .animation-preset-list canvas{width:100%;height:auto;image-rendering:pixelated}
+.studio-v2 .animation-preset-list small{font-size:11px;color:#c1c1c1}
+.studio-v2 .plugin-guide{font-size:11px;text-align:left;width:100%;margin:10px 0}
+@media(max-width:800px){.studio-v2 .workspace{overflow:visible;gap:12px}.studio-v2 .editor-area{overflow:visible;flex:auto}.studio-v2 .preview-dock{position:sticky;top:0;z-index:4;background:#141414}.studio-v2 .editor-scroll{overflow:visible;min-height:0;flex:auto}.studio-v2 .workspace-actions{position:sticky;top:0;z-index:5;background:#141414;padding:8px 0}.studio-v2 .preview-dock{position:static}.studio-v2 .animation-area,.studio-v2 .device-area{overflow:visible;flex:auto}.studio-v2 .canvas-toolbar>.actions{justify-content:flex-start}.studio-v2 .animation-preset-list{grid-template-columns:1fr}}
+@media(max-width:520px){.studio-v2 .component-property-group{grid-template-columns:1fr}.studio-v2 .workspace-actions .auto{font-size:11px}.studio-v2 .workspace-actions button{font-size:11px}.studio-v2 .canvas-toolbar .actions{width:100%}.studio-v2 .workspace-action-status{font-size:10px}.studio-v2 #viewport{max-height:25dvh}}

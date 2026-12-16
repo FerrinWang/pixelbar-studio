@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {demoFrame,demoAnimation} from '../demo/art.js';
+test('Filming assets use the whole 256x32 frame and retain numbered distinct 30/40 poses',()=>{assert.equal(demoFrame().length,1024);assert.equal(demoFrame()[0]&1,1);assert.equal(demoFrame()[1023]&128,128);for(const n of [30,40]){const animation=demoAnimation(n);assert.equal(animation.length,1024*n);assert.equal(new Set(Array.from({length:n},(_,i)=>animation.subarray(i*1024,(i+1)*1024).toString('hex'))).size,n);}assert.notDeepEqual(demoFrame(31,40),demoFrame(32,40));});
+test('Demo entry points bypass silent image flow and do not change beep or saved scene',async()=>{const swift=await readFile(new URL('../companion/Engine.swift',import.meta.url),'utf8');const start=swift.indexOf('case "demo-news"');const end=swift.indexOf('case "status"',start);const demo=swift.slice(start,end);assert.ok(start>0&&end>start);assert.match(demo,/HID\(\)\.push/);assert.doesNotMatch(demo,/silentPush|0x86|0x87/);const server=await readFile(new URL('../demo/server.mjs',import.meta.url),'utf8');assert.doesNotMatch(server,/studio\.json|lyrics-settings\.json|\/api\/auto|silentPush/);assert.match(server,/\[30,40\]/);});

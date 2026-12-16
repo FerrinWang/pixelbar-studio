@@ -3,6 +3,7 @@ node_modules/
 dist/
 companion/pixelbar-engine
 companion/engine
+companion/mediaremote/
 .DS_Store
 *.log
 .env

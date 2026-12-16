@@ -1,0 +1,24 @@
+.studio-v2 .guided-calibration{margin-top:16px;border:1px solid #4f4f4f;border-radius:9px;padding:16px;background:#1d1d1d;color:#e6e6e6}
+.studio-v2 .guided-calibration h3{font-size:16px;margin:0 0 10px}.studio-v2 .guided-calibration p{font-size:12px;line-height:1.8;color:#b6b6b6}
+.studio-v2 .calibration-chart-toolbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:14px 0}.studio-v2 .calibration-chart-toolbar label{font-size:12px}.studio-v2 .calibration-chart-toolbar strong{margin-left:auto;color:#d6d6d6;font-size:12px}
+.studio-v2 .calibration-chart-grid{overflow:auto;scrollbar-width:thin;margin:14px 0}
+.studio-v2 .calibration-chart-grid table{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}
+.studio-v2 .calibration-chart-grid th{font-size:12px;text-align:center;font-weight:500;color:#c2c2c2;padding:6px}
+.studio-v2 .calibration-chart-grid th:first-child{width:90px;text-align:left}
+.studio-v2 .calibration-chart-grid td{padding:0}
+.studio-v2 .calibration-chart-grid button[data-input]{width:100%;display:grid;gap:6px;padding:7px;min-width:0;border-color:#4b4b4b;background:#292929}
+.studio-v2 .calibration-chart-grid button[data-input]>span{height:24px;border-radius:4px;border:1px solid #ffffff22}
+.studio-v2 .calibration-chart-grid button[data-input]>small{font:10px ui-monospace,monospace;color:#c1c1c1}
+.studio-v2 .calibration-chart-grid button[aria-pressed=true]{border-color:#e2e2e2;box-shadow:inset 0 0 0 1px #dedede}
+.studio-v2 .calibration-active{border-top:1px solid #4f4f4f;margin-top:18px;padding-top:14px}.studio-v2 .calibration-active h4{font-size:14px;margin:0 0 14px;color:#e5e5e5}
+.studio-v2 .calibration-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.studio-v2 .calibration-compare>div{display:grid;gap:8px;font-size:12px}.studio-v2 .calibration-compare i{height:40px;border:1px solid #ffffff22;border-radius:5px}
+.studio-v2 .calibration-compare code{font:12px ui-monospace,monospace;color:#bbbbbb}
+.studio-v2 .calibration-observed-editor{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px;margin:18px 0;color:#e0e0e0}
+.studio-v2 .guided-calibration input[type=color]{width:56px;height:36px;padding:2px;border:1px solid #676767;border-radius:5px;background:#1d1d1d}
+.studio-v2 .guided-calibration input[type=text]{width:135px;max-width:100%;padding:8px 10px;border:1px solid #585858;border-radius:5px;background:#171717;color:#e6e6e6;font-size:12px}
+.studio-v2 .guided-calibration .actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.studio-v2 .guided-calibration button{font-size:12px}
+.studio-v2 .calibration-test-actions{border-top:1px solid #444444;padding-top:12px}.studio-v2 .calibration-test-actions>span{font-size:11px;color:#a6a6a6;align-self:center}
+.studio-v2 .calibration-extra,.studio-v2 .calibration-advanced{margin:18px 0;padding-top:14px;border-top:1px solid #4a4a4a;color:#bababa;font-size:12px}
+.studio-v2 .calibration-extra label{display:inline-flex;margin:10px 14px 10px 0}
+@media(max-width:650px){.studio-v2 .guided-calibration{padding:10px}.studio-v2 .calibration-chart-grid table{min-width:400px}.studio-v2 .calibration-chart-grid th:first-child{width:65px}.studio-v2 .calibration-chart-toolbar{gap:10px}.studio-v2 .calibration-chart-toolbar strong{width:100%;margin:0}.studio-v2 .calibration-compare{gap:7px}.studio-v2 .calibration-compare i{height:32px}}

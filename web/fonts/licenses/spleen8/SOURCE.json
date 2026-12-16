@@ -1,0 +1,9 @@
+{
+  "id": "spleen8",
+  "source": "https://github.com/fcambus/spleen/blob/master/spleen-5x8.bdf",
+  "sourceSHA256": "40488184d075d0c752cdd239b441c5ece51e50b353156f2496c756c384ab01cb",
+  "license": "BSD-2-Clause",
+  "originalFamily": "Spleen 5x8 2.2.0",
+  "glyphs": 472,
+  "height": 8
+}

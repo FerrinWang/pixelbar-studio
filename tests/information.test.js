@@ -36,6 +36,18 @@ test('Follower titles are hidden by default and can use editable Chinese text',(
  renderFans(hidden,e,data);renderFans(shown,{...e,props:{...e.props,showLabel:true}},data);assert.notDeepEqual(hidden.pack(),shown.pack());assert.ok(shown.pack().some(Boolean));
  const changed=new PixelContext();renderFans(changed,{...e,props:{...e.props,label:'自定义',showLabel:true}},data);assert.notDeepEqual(shown.pack(),changed.pack());
 });
+test('Follower component does not add a top-right status pixel at any preset size',()=>{
+ for(const sizePreset of ['small','medium','large']){
+  const e={x:4,y:2,width:88,height:24,props:{uid:'1',sizePreset}};
+  const frames=[];
+  for(const status of ['live','stale','error']){
+   const ctx=new PixelContext();ctx.clip=e;
+   renderFans(ctx,e,{providers:{bilibili:{status,value:{accounts:{'1':{follower:13038226,status}}}}}});
+   frames.push(ctx.pack());
+  }
+  assert.deepEqual(frames[1],frames[0]);assert.deepEqual(frames[2],frames[0]);
+ }
+});
 test('Notifications validate channel, TTL and size; expired channels are pruned',()=>{
  const received=receiveNotification(null,{text:'中文通知',ttlSeconds:5},1000);assert.equal(received.message.expiresAt,6000);
  assert.throws(()=>receiveNotification(null,{text:'x',channel:'../secret'}));assert.throws(()=>receiveNotification(null,{text:'x'.repeat(257)}));assert.throws(()=>receiveNotification(null,{text:'x',ttlSeconds:0}));

@@ -1,0 +1,61 @@
+import {renderPlayback} from './core/render.js';
+import {DRAFT_KEY,draftCandidate,componentCategory,sceneIssues} from './core/editor-tools.js';
+import {setupWorkspaceLayout} from './workspace-layout.js?v=20261107-lyrics-effects-1';
+const $=id=>document.getElementById(id);
+export function setupStudioUX({getState,restore,add,select,message,setPreviewPaused}){
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/studio.css';document.head.append(css);
+ document.body.classList.add('studio-v2');
+ const brand=document.querySelector('.brand');brand.querySelector('.logo').textContent='▦';brand.querySelector('small').textContent='PIXEL WORKSPACE / 本地像素工作台';
+ document.querySelector('header .local').textContent='LOCAL FIRST';
+ $('save').textContent='保存场景';$('export').textContent='导出 JSON';$('push').textContent='上传到设备';
+ const heading=document.querySelector('.workspace-top h1');heading.firstChild.textContent='画布编辑';
+ const label=document.querySelector('.palette>p');label.textContent='先预览，再加入画布';
+ const toolbox=document.querySelector('.palette'),library=document.createElement('button');library.type='button';library.className='library-toggle';library.textContent='展开组件库';library.setAttribute('aria-expanded','false');toolbox.dataset.collapsed='true';library.onclick=()=>{const expanded=toolbox.dataset.collapsed==='true';toolbox.dataset.collapsed=String(!expanded);library.setAttribute('aria-expanded',String(expanded));library.textContent=expanded?'收起组件库':'展开组件库';};toolbox.querySelector('h2').append(library);
+ const command=document.createElement('button');command.className='command-trigger';command.textContent='搜索操作  ⌘ K';command.type='button';document.querySelector('header>.actions').prepend(command);
+ const chip=document.createElement('span');chip.id='save-chip';chip.className='save-chip';document.querySelector('header>.actions').prepend(chip);
+ const summary=document.createElement('div');summary.className='scene-summary';summary.innerHTML='<span id="scene-stat"></span>';document.querySelector('.workspace-top').after(summary);
+ const meta=document.createElement('div');meta.className='canvas-meta';meta.innerHTML='<span id="frame-size">正在分析画布…</span><span>本地渲染 · 数据不离开你的电脑*</span>';document.querySelector('#viewport').after(meta);meta.lastChild.title='组件可按你的配置读取 Codex、B站等数据来源；画布由本机生成与上传。';meta.lastChild.textContent='画布本地渲染 · 外部来源按配置采集';
+ const toggles=document.createElement('div');toggles.className='canvas-options';
+ const pause=document.createElement('button');pause.type='button';pause.textContent='暂停预览';pause.setAttribute('aria-pressed','false');pause.onclick=()=>{const active=pause.getAttribute('aria-pressed')!=='true';pause.setAttribute('aria-pressed',String(active));pause.textContent=active?'继续预览':'暂停预览';setPreviewPaused(active);};toggles.append(pause);
+ for(const [id,title,checked] of [['snap','磁吸对齐',false],['outlines','显示元素框',true]]){const wrap=document.createElement('label'),input=document.createElement('input');input.id=id;input.type='checkbox';input.checked=checked;wrap.append(input,document.createTextNode(title));toggles.append(wrap);input.onchange=()=>{if(id==='outlines')document.body.classList.toggle('hide-outlines',!input.checked);};}
+ const focus=document.createElement('button');focus.type='button';focus.textContent='专注画布';focus.setAttribute('aria-pressed','false');focus.onclick=()=>{const active=document.body.classList.toggle('focus-canvas');focus.textContent=active?'退出专注':'专注画布';focus.setAttribute('aria-pressed',String(active));};toggles.append(focus);document.querySelector('.layout-tools').before(toggles);
+ const diagnose=document.createElement('details');diagnose.className='scene-diagnostics';diagnose.innerHTML='<summary>画布检查</summary><ul></ul>';document.querySelector('.layers-panel').after(diagnose);
+ const workflow=document.createElement('div');workflow.className='workflow-note';workflow.innerHTML='<span>01 配置组件</span><i>→</i><span>02 保存场景</span><i>→</i><span>03 上传 / 自动更新</span>';document.querySelector('.editor-help').before(workflow);
+ const shortcuts=document.createElement('button');shortcuts.className='shortcut-help';shortcuts.textContent='键盘快捷键 ?';shortcuts.type='button';document.querySelector('footer').append(shortcuts);
+ const help=document.createElement('dialog');help.className='studio-dialog';help.setAttribute('aria-label','键盘快捷键');help.innerHTML='<div class="dialog-title"><h2>少一点点击，多一点顺手。</h2><button data-close aria-label="关闭快捷键">关闭</button></div><dl class="shortcut-list"><dt>⌘ / Ctrl S</dt><dd>保存场景，不直接上传</dd><dt>⌘ / Ctrl K</dt><dd>搜索组件与操作</dd><dt>⌘ / Ctrl Z</dt><dd>撤销</dd><dt>⌘ / Ctrl ⇧ Z</dt><dd>重做</dd><dt>⌘ / Ctrl D</dt><dd>复制选中图层</dd><dt>方向键 / ⇧ 方向键</dt><dd>移动 1 / 8 像素</dd><dt>Delete / Backspace</dt><dd>删除选中图层，可撤销</dd><dt>Esc</dt><dd>关闭弹窗</dd></dl>';document.body.append(help);help.querySelector('[data-close]').onclick=()=>help.close();shortcuts.onclick=()=>help.showModal();
+ const palette=document.createElement('dialog');palette.className='command-palette studio-dialog';palette.setAttribute('aria-label','搜索操作与组件');palette.innerHTML='<div class="dialog-title"><h2>你想做什么？</h2><button data-close aria-label="关闭操作搜索">Esc</button></div><input type="search" aria-label="搜索操作与组件" placeholder="搜索组件、保存、画布、动画…" autocomplete="off"><div class="command-results"></div><p class="muted">组件将先打开独立预览，不会直接挤入画布。</p>';document.body.append(palette);
+ palette.querySelector('[data-close]').onclick=()=>palette.close();
+ const results=palette.querySelector('.command-results'),query=palette.querySelector('input');
+ const commands=()=>[
+  ...[['保存场景','save','仅保存，不上传'],['导出场景 JSON','export','备份当前画布'],['导出 PNG','png','256 × 32 像素图'],['导入场景','import','从本机 JSON 恢复'],['刷新数据','refresh','刷新数据，不强制上传']].map(([name,id,detail])=>({name,detail,run:()=>$(id).click()})),
+  ...[['editor','画布编辑'],['animation','动画制作'],['device','设备与灯光']].map(([tab,name])=>({name,detail:'切换工作区',run:()=>document.querySelector(`[data-tab="${tab}"]`).click()})),
+  ...getState().plugins.map(p=>({name:p.name||p.id,detail:'添加组件 · 独立预览',run:()=>add(p.id)}))
+ ];
+ function list(){results.replaceChildren();const term=query.value.trim().toLowerCase(),items=commands().filter(item=>(item.name+' '+item.detail).toLowerCase().includes(term));for(const item of items){const button=document.createElement('button'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.name;detail.textContent=item.detail;button.append(title,detail);button.onclick=()=>{palette.close();item.run();};results.append(button);}if(!items.length)results.textContent='没有匹配结果，换个关键词试试。';}
+ query.oninput=list;query.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button')?.focus();}if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.click();}};command.onclick=()=>{query.value='';list();palette.showModal();query.focus();};
+ results.onkeydown=e=>{if(!['ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const buttons=[...results.querySelectorAll('button')],index=buttons.indexOf(document.activeElement),next=index+(e.key==='ArrowDown'?1:-1);if(next<0)query.focus();else buttons[next%buttons.length]?.focus();};
+ for(const dialog of [help,palette])dialog.addEventListener('keydown',e=>e.stopPropagation());
+ document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();if(!document.querySelector('dialog[open]'))$('save').click();}if(mod&&e.key.toLowerCase()==='k'){e.preventDefault();if(!document.querySelector('dialog[open]'))command.click();}if(e.key==='?'&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]'))shortcuts.click();});
+ const categories=document.createElement('div');categories.className='component-filters';categories.setAttribute('aria-label','组件分类');let category='all';
+ for(const [id,text] of [['all','全部'],['text','文字'],['data','数据'],['shape','图形']]){const b=document.createElement('button');b.textContent=text;b.dataset.category=id;b.setAttribute('aria-pressed',String(id===category));b.onclick=()=>{category=id;filter();};categories.append(b);}document.querySelector('.plugin-search').after(categories);
+ const noResults=document.createElement('p');noResults.className='palette-empty muted';noResults.textContent='没有匹配的组件，试试其他关键词。';noResults.hidden=true;$('plugins').after(noResults);
+ function filter(){let visible=0;const term=document.querySelector('.plugin-search').value.trim().toLowerCase();for(const b of document.querySelectorAll('#plugins .plugin')){const manifest=getState().plugins.find(p=>p.id===b.dataset.type);b.hidden=!(b.textContent.toLowerCase().includes(term)&&(category==='all'||(manifest?.category||componentCategory(b.dataset.type))===category));if(!b.hidden)visible++;}noResults.hidden=visible>0;for(const b of categories.children)b.setAttribute('aria-pressed',String(b.dataset.category===category));}
+ document.querySelector('.plugin-search').oninput=filter;new MutationObserver(filter).observe($('plugins'),{childList:true});
+ const recovery=document.createElement('div');recovery.className='draft-recovery';recovery.hidden=true;document.querySelector('.workbench-tabs').after(recovery);
+ let initialized=false,lastScene='',lastDraft='',lastMetrics='',lastIssues='',draftTimer,errorReported=false;
+ function recover(saved){if(initialized)return;initialized=true;let candidate;try{candidate=draftCandidate(localStorage.getItem(DRAFT_KEY),saved);}catch{}if(!candidate)return;const title=document.createElement('span');title.textContent=`发现未保存草稿 · ${new Date(candidate.at).toLocaleString('zh-CN')}`;const apply=document.createElement('button');apply.textContent='恢复草稿';apply.onclick=()=>{restore(candidate.scene);recovery.hidden=true;message('草稿已恢复；尚未覆盖后台场景，请检查后保存。');};const keep=document.createElement('button');keep.textContent='保留当前场景';keep.onclick=()=>{try{localStorage.removeItem(DRAFT_KEY);}catch{}recovery.hidden=true;};recovery.append(title,apply,keep);recovery.hidden=false;}
+ function update(){
+  const s=getState();if(!s.ready)return;recover(s.scene);
+  const encoded=JSON.stringify(s.scene);
+  if(encoded!==lastScene){lastScene=encoded;if(s.dirty){clearTimeout(draftTimer);draftTimer=setTimeout(()=>{try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,at:Date.now(),scene:JSON.parse(encoded)}));lastDraft=encoded;}catch{if(!errorReported){message('浏览器无法保存草稿副本，请导出 JSON 备份。',true);errorReported=true;}}},600);}}
+  if(!s.dirty&&lastDraft===encoded){clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY);}catch{}lastDraft='';}
+  chip.textContent=s.dirty?'● 未保存修改':'✓ 已保存到本机';chip.dataset.dirty=String(s.dirty);
+  $('scene-stat').textContent=`${s.scene.elements.filter(e=>!e.props.hidden).length} 个可见图层 · 256 × 32`;
+  const metricKey=JSON.stringify([encoded,Math.floor(Date.now()/60000),s.status.quota,s.status.providers]);
+  if(metricKey!==lastMetrics){lastMetrics=metricKey;try{const p=renderPlayback(s.scene,{quota:s.status.quota,providers:s.status.providers,now:Date.now()});$('frame-size').textContent=p.delay?`${p.frames.length} 帧循环 · ${p.delay}ms / 帧 · 上传 ${(p.frames.length*1064).toLocaleString()} B`:'静态画面 · 上传 1,064 B';$('frame-size').title='设备编码字节数，含每帧40字节帧头，不含USB报告与确认开销。';}catch{$('frame-size').textContent='画布分析不可用';}}
+  const issues=sceneIssues(s.scene),issueKey=JSON.stringify(issues);if(issueKey!==lastIssues){lastIssues=issueKey;diagnose.querySelector('summary').textContent=issues.length?`画布检查 · ${issues.length} 项提示`:'画布检查 · 当前无明显问题';const ul=diagnose.querySelector('ul');ul.replaceChildren();for(const issue of issues){const li=document.createElement('li'),b=document.createElement('button');b.textContent=issue.text;b.onclick=()=>select(issue.id);li.append(b);ul.append(li);}if(!issues.length){const li=document.createElement('li');li.textContent='未发现文字裁切、缺字、无效 UID 或非矩形图层重叠。';ul.append(li);}}
+  document.querySelector('.local').dataset.online=String(s.status.device?.connected===true);
+ }
+ setupWorkspaceLayout({getState});const industrial=document.createElement('link');industrial.rel='stylesheet';industrial.href='/industrial.css?v=20261030-4';document.head.append(industrial);update();setInterval(()=>{if(!document.hidden)update();},500);
+ return {update};
+}
